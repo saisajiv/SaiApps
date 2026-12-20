@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typing Speed — Sai Apps</title><meta name="theme-color" content="#0b1026">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1026;color:#fff;min-height:100vh}
+main{width:min(560px,100vw);margin:0 auto;padding:18px 16px 32px}h1{font-size:28px;margin:8px 0 4px}.sub{opacity:.75;margin:0 0 16px}
+a.back{color:#7dd3fc;text-decoration:none;font-weight:700}.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;margin:12px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#22e07a,#0ea5e9);color:#04140c;cursor:pointer}
+button.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}button:active{transform:scale(.97)}
+input,select,textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#121a3d;color:#fff}
+.big{font-size:52px;font-weight:800;text-align:center;margin:14px 0;font-variant-numeric:tabular-nums}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.grid{display:grid;gap:10px}.center{text-align:center}.muted{opacity:.75}</style></head><body><main>
+<a class="back" href="../">← Sai Apps</a>
+<h1>⌨️ Typing Speed</h1><p class="sub">Type the sentence as fast and accurately as you can.</p>
+<div class="card"><p id="sentence" style="font-size:20px;line-height:1.6"></p>
+<textarea id="input" rows="3" placeholder="Start typing here…"></textarea>
+<p class="muted">Speed: <b id="wpm">0</b> WPM · Accuracy: <b id="acc">100</b>%</p>
+<div class="row"><button id="new">New sentence</button></div></div>
+</main><script>const sentences=['the quick brown fox jumps over the lazy dog','practice makes perfect every single day','my favourite game is fun to play with friends','the sun rises in the east and sets in the west','coding is like building with digital blocks'];
+let target='',start=null;const $=id=>document.getElementById(id);
+function newSentence(){target=sentences[Math.floor(Math.random()*sentences.length)];
+$('sentence').textContent=target;$('input').value='';start=null;$('wpm').textContent=0;$('acc').textContent=100;$('input').focus()}
+$('input').oninput=()=>{let v=$('input').value;if(!start&&v)start=Date.now();
+let correct=0;for(let i=0;i<v.length;i++)if(v[i]===target[i])correct++;
+$('acc').textContent=v.length?Math.round(correct/v.length*100):100;
+if(start){let mins=(Date.now()-start)/60000;$('wpm').textContent=Math.round((correct/5)/mins)||0}
+if(v===target)alert('Finished! '+$('wpm').textContent+' WPM, '+$('acc').textContent+'% accuracy 🎉')};
+$('new').onclick=newSentence;newSentence();</script></body></html>

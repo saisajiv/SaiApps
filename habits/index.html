@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habit Tracker — Sai Apps</title><meta name="theme-color" content="#0b1026">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1026;color:#fff;min-height:100vh}
+main{width:min(560px,100vw);margin:0 auto;padding:18px 16px 32px}h1{font-size:28px;margin:8px 0 4px}.sub{opacity:.75;margin:0 0 16px}
+a.back{color:#7dd3fc;text-decoration:none;font-weight:700}.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;margin:12px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#22e07a,#0ea5e9);color:#04140c;cursor:pointer}
+button.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}button:active{transform:scale(.97)}
+input,select,textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#121a3d;color:#fff}
+.big{font-size:52px;font-weight:800;text-align:center;margin:14px 0;font-variant-numeric:tabular-nums}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.grid{display:grid;gap:10px}.center{text-align:center}.muted{opacity:.75}</style></head><body><main>
+<a class="back" href="../">← Sai Apps</a>
+<h1>✅ Habit Tracker</h1><p class="sub">Tick your habits every day. Saved on this device.</p>
+<div class="card"><div class="row"><input id="newHabit" placeholder="New habit, e.g. Read 10 mins"><button id="add" style="flex:0 0 auto">Add</button></div>
+<div id="list" style="margin-top:12px"></div>
+<p class="muted" id="summary"></p></div>
+</main><script>let habits=JSON.parse(localStorage.getItem('saiapps.habits')||'null')||
+[{name:'Read 10 minutes',days:{}},{name:'Exercise',days:{}},{name:'Practise piano',days:{}}];
+const today=new Date().toISOString().slice(0,10);const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('saiapps.habits',JSON.stringify(habits))}
+function streak(h){let s=0,d=new Date();while(h.days[d.toISOString().slice(0,10)]){s++;d.setDate(d.getDate()-1)}return s}
+function render(){$('list').innerHTML='';let doneToday=0;
+habits.forEach((h,i)=>{let row=document.createElement('div');
+row.style.cssText='display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12)';
+let cb=document.createElement('input');cb.type='checkbox';cb.style.width='26px';cb.style.height='26px';
+cb.checked=!!h.days[today];if(cb.checked)doneToday++;
+cb.onchange=()=>{h.days[today]=cb.checked;save();render()};
+let label=document.createElement('span');label.style.flex='1';
+label.innerHTML='<b>'+h.name.replace(/</g,'&lt;')+'</b><br><span class="muted">🔥 '+streak(h)+' day streak</span>';
+let del=document.createElement('button');del.className='ghost';del.textContent='✕';del.style.padding='6px 12px';
+del.onclick=()=>{habits.splice(i,1);save();render()};
+row.append(cb,label,del);$('list').appendChild(row)});
+$('summary').textContent=habits.length?doneToday+' of '+habits.length+' habits done today':'Add your first habit above!'}
+$('add').onclick=()=>{let v=$('newHabit').value.trim();if(!v)return;
+habits.push({name:v,days:{}});$('newHabit').value='';save();render()};
+$('newHabit').onkeydown=e=>{if(e.key==='Enter')$('add').click()};
+save();render();</script></body></html>

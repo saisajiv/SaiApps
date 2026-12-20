@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multiplication Quiz — Sai Apps</title><meta name="theme-color" content="#0b1026">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1026;color:#fff;min-height:100vh}
+main{width:min(560px,100vw);margin:0 auto;padding:18px 16px 32px}h1{font-size:28px;margin:8px 0 4px}.sub{opacity:.75;margin:0 0 16px}
+a.back{color:#7dd3fc;text-decoration:none;font-weight:700}.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;margin:12px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#22e07a,#0ea5e9);color:#04140c;cursor:pointer}
+button.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}button:active{transform:scale(.97)}
+input,select,textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#121a3d;color:#fff}
+.big{font-size:52px;font-weight:800;text-align:center;margin:14px 0;font-variant-numeric:tabular-nums}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.grid{display:grid;gap:10px}.center{text-align:center}.muted{opacity:.75}</style></head><body><main>
+<a class="back" href="../">← Sai Apps</a>
+<h1>✖️ Multiplication Quiz</h1><p class="sub">10 questions. How many can you get right?</p>
+<div class="card center"><p class="muted">Question <b id="qnum">1</b>/10 · Score <b id="score">0</b> · Streak 🔥 <b id="streak">0</b></p>
+<div class="big" id="q">? × ?</div>
+<div class="grid" id="opts" style="grid-template-columns:1fr 1fr"></div>
+<p id="msg" style="font-weight:700;min-height:24px"></p>
+<button class="ghost" id="restart">↻ Restart</button></div>
+</main><script>let qnum=0,score=0,streak=0,answer=0;const $=id=>document.getElementById(id);
+function next(){if(qnum>=10){$('q').textContent='🏆';$('opts').innerHTML='';
+$('msg').textContent='Done! You scored '+score+'/10'+(score===10?' — PERFECT! 🌟':'');return}
+qnum++;$('qnum').textContent=qnum;let a=2+Math.floor(Math.random()*11),b=2+Math.floor(Math.random()*11);
+answer=a*b;$('q').textContent=a+' × '+b+' = ?';$('msg').textContent='';
+let opts=new Set([answer]);while(opts.size<4)opts.add(answer+[-10,-5,-2,-1,1,2,5,10][Math.floor(Math.random()*8)]);
+$('opts').innerHTML='';[...opts].sort(()=>Math.random()-.5).forEach(o=>{let btn=document.createElement('button');
+btn.className='ghost';btn.textContent=o;btn.style.fontSize='22px';btn.style.padding='16px 0';
+btn.onclick=()=>{if(o===answer){score++;streak++;$('msg').textContent='Correct! 🎉'}else{streak=0;$('msg').textContent='Oops — answer was '+answer}
+$('score').textContent=score;$('streak').textContent=streak;setTimeout(next,800)};$('opts').appendChild(btn)})}
+$('restart').onclick=()=>{qnum=0;score=0;streak=0;$('score').textContent=0;$('streak').textContent=0;next()};next();</script></body></html>

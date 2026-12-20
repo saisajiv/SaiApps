@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro Focus — Sai Apps</title><meta name="theme-color" content="#0b1026">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1026;color:#fff;min-height:100vh}
+main{width:min(560px,100vw);margin:0 auto;padding:18px 16px 32px}h1{font-size:28px;margin:8px 0 4px}.sub{opacity:.75;margin:0 0 16px}
+a.back{color:#7dd3fc;text-decoration:none;font-weight:700}.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;margin:12px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#22e07a,#0ea5e9);color:#04140c;cursor:pointer}
+button.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}button:active{transform:scale(.97)}
+input,select,textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#121a3d;color:#fff}
+.big{font-size:52px;font-weight:800;text-align:center;margin:14px 0;font-variant-numeric:tabular-nums}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.grid{display:grid;gap:10px}.center{text-align:center}.muted{opacity:.75}</style></head><body><main>
+<a class="back" href="../">← Sai Apps</a>
+<h1>🍅 Pomodoro Focus</h1><p class="sub">Focus 25 minutes, break 5. Repeat and win.</p>
+<div class="card center"><div class="big" id="time">25:00</div>
+<p class="muted" id="mode">Focus time 🍅 · Round <b id="round">1</b></p>
+<div class="row"><button id="toggle">Start</button><button class="ghost" id="reset">Reset</button></div>
+<p class="muted">Completed focus rounds today: <b id="done">0</b></p></div>
+</main><script>let left=25*60,running=false,iv=null,focus=true,round=1;
+let done=+localStorage.getItem('saiapps.pomodoro.done')||0;const $=id=>document.getElementById(id);
+$('done').textContent=done;
+function show(){$('time').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+$('mode').innerHTML=(focus?'Focus time 🍅':'Break time 🌿')+' · Round <b>'+round+'</b>'}
+function beep(){try{let a=new AudioContext(),o=a.createOscillator();o.frequency.value=784;o.connect(a.destination);o.start();o.stop(a.currentTime+.7)}catch(e){}}
+$('toggle').onclick=()=>{running=!running;$('toggle').textContent=running?'Pause':'Start';
+if(running)iv=setInterval(()=>{left--;if(left<0){beep();
+if(focus){done++;localStorage.setItem('saiapps.pomodoro.done',done);$('done').textContent=done;
+alert('Focus done! Take a 5 minute break 🌿');focus=false;left=5*60}
+else{alert('Break over — back to focus! 🍅');focus=true;round++;left=25*60}}
+show()},1000);else clearInterval(iv)};
+$('reset').onclick=()=>{clearInterval(iv);running=false;focus=true;round=1;left=25*60;$('toggle').textContent='Start';show()};
+show();</script></body></html>

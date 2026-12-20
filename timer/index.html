@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stopwatch & Timer — Sai Apps</title><meta name="theme-color" content="#0b1026">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1026;color:#fff;min-height:100vh}
+main{width:min(560px,100vw);margin:0 auto;padding:18px 16px 32px}h1{font-size:28px;margin:8px 0 4px}.sub{opacity:.75;margin:0 0 16px}
+a.back{color:#7dd3fc;text-decoration:none;font-weight:700}.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;margin:12px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#22e07a,#0ea5e9);color:#04140c;cursor:pointer}
+button.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}button:active{transform:scale(.97)}
+input,select,textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#121a3d;color:#fff}
+.big{font-size:52px;font-weight:800;text-align:center;margin:14px 0;font-variant-numeric:tabular-nums}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.grid{display:grid;gap:10px}.center{text-align:center}.muted{opacity:.75}</style></head><body><main>
+<a class="back" href="../">← Sai Apps</a>
+<h1>⏱️ Stopwatch & Timer</h1><p class="sub">Stopwatch with laps, plus a countdown timer.</p>
+<div class="card"><div class="big" id="sw">00:00.0</div><div class="row"><button id="swBtn">Start</button><button class="ghost" id="lapBtn">Lap</button><button class="ghost" id="resetBtn">Reset</button></div><ol id="laps"></ol></div>
+<div class="card"><h3>Countdown</h3><div class="row"><input id="mins" type="number" min="0" value="1" aria-label="Minutes"><input id="secs" type="number" min="0" max="59" value="0" aria-label="Seconds"></div>
+<div class="big" id="cd">01:00</div><div class="row"><button id="cdBtn">Start timer</button><button class="ghost" id="cdReset">Reset</button></div></div>
+</main><script>let t0=0,elapsed=0,run=false,iv=null;const $=id=>document.getElementById(id);
+function fmt(ms){let s=ms/1000,m=Math.floor(s/60);return String(m).padStart(2,'0')+':'+(s%60).toFixed(1).padStart(4,'0')}
+function tick(){$('sw').textContent=fmt(elapsed+(run?Date.now()-t0:0))}
+$('swBtn').onclick=()=>{run=!run;if(run){t0=Date.now();iv=setInterval(tick,47);$('swBtn').textContent='Pause'}else{elapsed+=Date.now()-t0;clearInterval(iv);$('swBtn').textContent='Start'}tick()};
+$('lapBtn').onclick=()=>{let li=document.createElement('li');li.textContent=fmt(elapsed+(run?Date.now()-t0:0));$('laps').appendChild(li)};
+$('resetBtn').onclick=()=>{run=false;elapsed=0;clearInterval(iv);$('swBtn').textContent='Start';$('laps').innerHTML='';tick()};
+let cdLeft=60,cdRun=false,cdIv=null;
+function cdShow(){$('cd').textContent=String(Math.floor(cdLeft/60)).padStart(2,'0')+':'+String(cdLeft%60).padStart(2,'0')}
+function beep(){try{let a=new AudioContext(),o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();o.stop(a.currentTime+.6)}catch(e){}}
+$('cdBtn').onclick=()=>{if(cdRun){clearInterval(cdIv);cdRun=false;$('cdBtn').textContent='Start timer';return}
+if(cdLeft<=0)cdLeft=(+$('mins').value||0)*60+(+$('secs').value||0);
+cdRun=true;$('cdBtn').textContent='Pause';cdIv=setInterval(()=>{cdLeft--;cdShow();if(cdLeft<=0){clearInterval(cdIv);cdRun=false;$('cdBtn').textContent='Start timer';beep();alert('Time up! ⏰')}},1000)};
+$('cdReset').onclick=()=>{clearInterval(cdIv);cdRun=false;$('cdBtn').textContent='Start timer';cdLeft=(+$('mins').value||0)*60+(+$('secs').value||0);cdShow()};cdShow();</script></body></html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tic Tac Toe — Sai Apps</title><meta name="theme-color" content="#0b1026">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1026;color:#fff;min-height:100vh}
+main{width:min(560px,100vw);margin:0 auto;padding:18px 16px 32px}h1{font-size:28px;margin:8px 0 4px}.sub{opacity:.75;margin:0 0 16px}
+a.back{color:#7dd3fc;text-decoration:none;font-weight:700}.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;margin:12px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#22e07a,#0ea5e9);color:#04140c;cursor:pointer}
+button.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}button:active{transform:scale(.97)}
+input,select,textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#121a3d;color:#fff}
+.big{font-size:52px;font-weight:800;text-align:center;margin:14px 0;font-variant-numeric:tabular-nums}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.grid{display:grid;gap:10px}.center{text-align:center}.muted{opacity:.75}</style></head><body><main>
+<a class="back" href="../">← Sai Apps</a>
+<h1>❌ Tic Tac Toe</h1><p class="sub">You are X. Beat the computer!</p>
+<div class="card center"><div class="big" id="msg" style="font-size:26px">Your turn (X)</div>
+<div class="grid" id="board" style="grid-template-columns:repeat(3,1fr);max-width:340px;margin:0 auto"></div>
+<p class="muted">You <b id="ys">0</b> · Computer <b id="cs">0</b> · Draws <b id="ds">0</b></p>
+<button id="new">↻ New round</button></div>
+</main><script>let board,over=false,ys=0,cs=0,ds=0;const $=id=>document.getElementById(id);
+const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function winner(b){for(let l of lines)if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]];
+return b.every(x=>x)?'draw':null}
+function minimax(b,isMax){let w=winner(b);if(w==='O')return 10;if(w==='X')return -10;if(w==='draw')return 0;
+let best=isMax?-99:99;for(let i=0;i<9;i++)if(!b[i]){b[i]=isMax?'O':'X';
+let s=minimax(b,!isMax);b[i]='';best=isMax?Math.max(best,s):Math.min(best,s)}return best}
+function render(){$('board').innerHTML='';board.forEach((v,i)=>{let btn=document.createElement('button');
+btn.className='ghost';btn.textContent=v||'·';btn.style.fontSize='40px';btn.style.padding='22px 0';
+btn.style.color=v==='X'?'#22e07a':'#ff8a1f';btn.onclick=()=>move(i);$('board').appendChild(btn)})}
+function end(w){over=true;if(w==='X'){ys++;$('msg').textContent='You win! 🎉'}else if(w==='O'){cs++;$('msg').textContent='Computer wins 🤖'}
+else{ds++;$('msg').textContent='Draw! 🤝'}$('ys').textContent=ys;$('cs').textContent=cs;$('ds').textContent=ds}
+function move(i){if(over||board[i])return;board[i]='X';render();let w=winner(board);if(w)return end(w);
+$('msg').textContent='Computer thinking…';
+setTimeout(()=>{let best=-99,bi=-1;for(let j=0;j<9;j++)if(!board[j]){board[j]='O';
+let s=minimax(board,false);board[j]='';if(s>best){best=s;bi=j}}
+board[bi]='O';render();w=winner(board);if(w)end(w);else $('msg').textContent='Your turn (X)'},350)}
+function newRound(){board=Array(9).fill('');over=false;$('msg').textContent='Your turn (X)';render()}
+$('new').onclick=newRound;newRound();</script></body></html>

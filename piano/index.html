@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Piano — Sai Apps</title><meta name="theme-color" content="#0b1026">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1026;color:#fff;min-height:100vh}
+main{width:min(560px,100vw);margin:0 auto;padding:18px 16px 32px}h1{font-size:28px;margin:8px 0 4px}.sub{opacity:.75;margin:0 0 16px}
+a.back{color:#7dd3fc;text-decoration:none;font-weight:700}.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;margin:12px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 20px;background:linear-gradient(135deg,#22e07a,#0ea5e9);color:#04140c;cursor:pointer}
+button.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}button:active{transform:scale(.97)}
+input,select,textarea{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#121a3d;color:#fff}
+.big{font-size:52px;font-weight:800;text-align:center;margin:14px 0;font-variant-numeric:tabular-nums}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.grid{display:grid;gap:10px}.center{text-align:center}.muted{opacity:.75}</style></head><body><main>
+<a class="back" href="../">← Sai Apps</a>
+<h1>🎹 Mini Piano</h1><p class="sub">Tap the keys or use your keyboard A–K.</p>
+<div class="card"><div id="keys" style="display:flex;gap:4px"></div>
+<p class="muted center">Keyboard: A W S E D F T G Y H U J K</p>
+<p class="center"><button id="song">▶ Play a tune</button></p></div>
+</main><script>const notes=[['C',261.63,0],['C#',277.18,1],['D',293.66,0],['D#',311.13,1],['E',329.63,0],
+['F',349.23,0],['F#',369.99,1],['G',392,0],['G#',415.3,1],['A',440,0],['A#',466.16,1],['B',493.88,0],['C2',523.25,0]];
+let AC=null;const $=id=>document.getElementById(id);
+function play(freq){AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+let o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=freq;
+g.gain.setValueAtTime(.35,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+1.1);
+o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+1.15)}
+notes.forEach(([name,freq,black])=>{let b=document.createElement('button');
+b.textContent=name.replace('2','');b.style.flex='1';b.style.padding=black?'46px 0 14px':'80px 0 14px';
+b.style.borderRadius='0 0 10px 10px';b.style.fontSize='13px';
+if(black){b.style.background='#111827';b.style.color='#fff';b.style.flex='.62'}
+else{b.style.background='#f8fafc';b.style.color='#111827'}
+b.onclick=()=>play(freq);$('keys').appendChild(b)});
+const keyMap={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12};
+addEventListener('keydown',e=>{let i=keyMap[e.key.toLowerCase()];if(i!==undefined)play(notes[i][1])});
+$('song').onclick=()=>{let tune=[0,0,7,7,9,9,7,5,5,4,4,2,2,0];
+tune.forEach((n,i)=>setTimeout(()=>play(notes[n][1]),i*380))};</script></body></html>
